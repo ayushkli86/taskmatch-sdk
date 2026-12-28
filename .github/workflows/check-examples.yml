@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -48,4 +48,15 @@ jobs:
           JS
 
       - name: Discover and call only the public simulated review
-        run: node mcp-demo.mjs --demo
+        run: |
+          node mcp-demo.mjs --demo > "$RUNNER_TEMP/demo.json"
+          python3 - "$RUNNER_TEMP/demo.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          reply = json.loads(Path(sys.argv[1]).read_text())
+          payload = json.loads(reply["content"][0]["text"])
+          if payload.get("demo") is not True:
+              raise SystemExit("Expected a simulated response")
+          print("TaskMatch confirmed a simulated review")
+          PY
