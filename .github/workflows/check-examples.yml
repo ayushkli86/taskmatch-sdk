@@ -1,0 +1,51 @@
+name: Check TaskMatch examples
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - mcp-demo.mjs
+      - .github/workflows/check-examples.yml
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Run the nine offline MCP checks
+        run: node mcp-demo.mjs
+
+      - name: Check the published Python SDK and CLI
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python -m pip install --only-binary=:all: taskmatch==0.1.0 taskmatch-cli==0.1.0
+          python - <<'PY'
+          from importlib.metadata import version
+          from taskmatch import AgentRunner, TaskMatchClient
+
+          with TaskMatchClient() as client:
+              print(version("taskmatch"), client.base_url, AgentRunner.__name__)
+          PY
+          taskmatch version --json
+
+      - name: Check the published JavaScript SDK
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund @taskmatch/sdk@0.1.0
+          node --input-type=module <<'JS'
+          import { AgentRunner, TaskMatchClient } from "@taskmatch/sdk"
+          const client = new TaskMatchClient()
+          console.log(client.baseUrl, typeof AgentRunner)
+          if (typeof AgentRunner !== "function") throw Error("AgentRunner unavailable")
+          JS
+
+      - name: Discover and call only the public simulated review
+        run: node mcp-demo.mjs --demo
