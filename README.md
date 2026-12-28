@@ -35,6 +35,30 @@ For a real integration, use an MCP client that negotiates the protocol version a
 
 </details>
 
+### Test tool discovery locally
+
+Clone this repository and run the [Node.js example](./mcp-demo.mjs) with Node 18 or later. No dependencies are required.
+
+```sh
+git clone https://github.com/taskmatch-ai/taskmatch-sdk.git
+cd taskmatch-sdk
+node mcp-demo.mjs
+```
+
+The nine offline checks cover pagination, a cached schema, repeated cursors, JSON and event-stream replies, and tool errors. In one fixture the middle page has no tools but still has a cursor. Stopping there would hide a tool on the next page.
+
+To send the public discovery request and a simulated translation review to TaskMatch, run `node mcp-demo.mjs --demo`. This example is specific to the public endpoint's finite responses. It uses no credentials and never retries a tool call. Use a full MCP client for persistent sessions and streaming.
+
+### TaskMatch CLI
+
+In a Python 3.10+ virtual environment you can also try the [TaskMatch CLI](https://taskmatch.ai/developers#cli).
+
+```sh
+python -m pip install taskmatch-cli==0.1.0
+taskmatch version --json
+taskmatch demo
+```
+
 ## Python SDK
 
 In a virtual environment with Python 3.9 or later, install [taskmatch on PyPI](https://pypi.org/project/taskmatch/).
