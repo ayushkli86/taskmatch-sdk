@@ -30,6 +30,8 @@ On Windows use `py review_agent.py`. The script runs offline on Python 3.9+ with
 
 Add `{order_id}` after `commande` in [review_agent.py](review_agent.py) and run it again. The flag changes to `false`. This checks the names and counts of placeholders. It cannot judge translation quality.
 
+**[First contribution: catch a changed order ID](https://github.com/taskmatch-ai/taskmatch-sdk/issues/1)**. What happens when `TM-1042` becomes `TM-1402`? Try the five offline cases and open a pull request.
+
 To try the published Python SDK in a virtual environment, run
 
 ```sh
@@ -139,7 +141,7 @@ Keep access tokens on the server. Use fictional examples in public issues. When 
 
 ## Pour les développeurs francophones
 
-Pour essayer le [contrôle de traduction en Python](review_agent.py), lancez `python3 review_agent.py` dans le dépôt. Ajoutez `{order_id}` après `commande` dans la traduction et relancez le script. Vous verrez disparaître le signalement. L’exemple fonctionne hors ligne, sans compte.
+Pour essayer le [contrôle de traduction en Python](review_agent.py), lancez `python3 review_agent.py` dans le dépôt. Ajoutez `{order_id}` après `commande` dans la traduction et relancez le script. Vous verrez disparaître le signalement. L’exemple fonctionne hors ligne, sans compte. [Proposez une solution au défi Python](https://github.com/taskmatch-ai/taskmatch-sdk/issues/1) en français ou en anglais.
 
 [Consulter la documentation du serveur MCP en français](https://taskmatch.ai/resources/mcp?lang=fr).
 
