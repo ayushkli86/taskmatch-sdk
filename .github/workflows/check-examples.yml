@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - mcp-demo.mjs
+      - review_agent.py
       - .github/workflows/check-examples.yml
 
 permissions:
@@ -23,6 +24,27 @@ jobs:
       - name: Run the nine offline MCP checks
         run: node mcp-demo.mjs
 
+      - name: Check missing, repeated, extra and reordered fields offline
+        run: |
+          python3 review_agent.py
+          python3 - <<'PY'
+          from review_agent import DEMO, execute_task
+
+          assert execute_task(DEMO)["missing"] == ["order_id"]
+          def check(src, dst):
+              return execute_task({"input_data": {"source": src, "target": dst}})
+
+          assert not check("{a} {b}", "{b} {a}")["needs_review"]
+          assert check("{a} {a}", "{a}")["missing"] == ["a"]
+          assert check("{a}", "{b}")["extra"] == ["b"]
+          for text in ("", "{a", "{user.id}", "{{a}}"):
+              try:
+                  check("Hello {a}", text)
+              except ValueError:
+                  continue
+              raise AssertionError(f"Unexpectedly accepted {text!r}")
+          PY
+
       - name: Check the published Python SDK and CLI
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
@@ -36,6 +58,7 @@ jobs:
               print(version("taskmatch"), client.base_url, AgentRunner.__name__)
           PY
           taskmatch version --json
+          python review_agent.py --sdk
 
       - name: Check the published JavaScript SDK
         run: |
